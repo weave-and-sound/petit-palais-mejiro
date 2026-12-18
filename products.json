@@ -10,6 +10,7 @@
   "ship_days": "お支払い確認後、3〜5日以内に発送",
   "contact_email": "",
   "instagram": "",
+  "show_prices": false,
   "music": {
    "artist": "Weave and Sound",
    "url": "",
@@ -87,8 +88,6 @@
    ],
    "status": "available",
    "title": "セーターと帽子のセット（3〜4歳）",
-   "price": 30000,
-   "price_draft": false,
    "tag": {
     "no": "6001 / 4005",
     "color": "RED/GREEN",
@@ -123,8 +122,6 @@
    ],
    "status": "available",
    "title": "5本指の手編み手袋（濃茶）",
-   "price": 7000,
-   "price_draft": false,
    "tag": {
     "no": "SQ-007",
     "color": "濃茶",
@@ -175,8 +172,6 @@
    ],
    "status": "available",
    "title": "裾ボーダーのベスト（赤）",
-   "price": 9800,
-   "price_draft": true,
    "tag": {
     "no": "2-7-4",
     "color": "赤",
@@ -205,8 +200,6 @@
    ],
    "status": "available",
    "title": "三角模様のベスト",
-   "price": 12000,
-   "price_draft": true,
    "tag": {
     "no": "4-9-3",
     "color": "緑・黄・オレンジ・赤",
@@ -236,8 +229,6 @@
    ],
    "status": "available",
    "title": "ピンクのボーダーベスト",
-   "price": 9800,
-   "price_draft": true,
    "tag": {
     "no": "4-9-2",
     "color": "ピンク",
@@ -268,8 +259,6 @@
    ],
    "status": "available",
    "title": "透かし模様のカーディガン（生成り）",
-   "price": 12000,
-   "price_draft": true,
    "tag": {
     "no": "4-10-2",
     "color": "生成り",
@@ -298,8 +287,6 @@
    ],
    "status": "available",
    "title": "細ボーダーのセーター",
-   "price": 12000,
-   "price_draft": true,
    "tag": {
     "no": "4-11-2",
     "color": "グレー・ピンク・紫",
@@ -330,8 +317,6 @@
    ],
    "status": "available",
    "title": "ぼんぼり付きのつば帽子",
-   "price": 5500,
-   "price_draft": true,
    "tag": {
     "no": "3-5-3",
     "color": "黒・赤・黄・緑",
@@ -359,8 +344,6 @@
    ],
    "status": "available",
    "title": "ふたつぼんぼりの帽子",
-   "price": 5500,
-   "price_draft": true,
    "tag": {
     "no": "3-5-6",
     "color": "オレンジ・緑・水色・ピンク",
@@ -388,8 +371,6 @@
    ],
    "status": "available",
    "title": "チェック帯の帽子（赤）",
-   "price": 5500,
-   "price_draft": true,
    "tag": {
     "no": "2-9-14",
     "color": "赤・紺・白",
@@ -417,8 +398,6 @@
    ],
    "status": "available",
    "title": "風車模様のベレー",
-   "price": 5000,
-   "price_draft": true,
    "tag": {
     "no": "7-1",
     "color": "水色・ピンク・生成り",
@@ -448,8 +427,6 @@
    ],
    "status": "available",
    "title": "ぼんぼり付きのベレー（ワイン）",
-   "price": 4800,
-   "price_draft": true,
    "tag": {
     "no": "2-4-4",
     "color": "ワイン・ピンク",
@@ -477,8 +454,6 @@
    ],
    "status": "available",
    "title": "矢羽根模様の手袋（緑×紺）",
-   "price": 7000,
-   "price_draft": true,
    "tag": {
     "no": "3-11-1",
     "color": "緑・紺",
@@ -506,8 +481,6 @@
    ],
    "status": "available",
    "title": "透かし模様の手袋（ローズ）",
-   "price": 7000,
-   "price_draft": true,
    "tag": {
     "no": "3-10-1",
     "color": "ローズ",
@@ -535,8 +508,6 @@
    ],
    "status": "available",
    "title": "ふくろうのポシェット",
-   "price": 6500,
-   "price_draft": true,
    "tag": {
     "no": "3-5-2",
     "color": "オレンジ・緑・水色",
@@ -564,8 +535,6 @@
    ],
    "status": "available",
    "title": "おさげの女の子のポシェット",
-   "price": 6500,
-   "price_draft": true,
    "tag": {
     "no": "3-5-1",
     "color": "赤・茶・生成り",
@@ -593,8 +562,6 @@
    ],
    "status": "available",
    "title": "わんちゃんのポシェット（ピンク）",
-   "price": 6500,
-   "price_draft": true,
    "tag": {
     "no": "6-7",
     "color": "ピンク",
@@ -625,8 +592,6 @@
    ],
    "status": "available",
    "title": "ぼんぼりの巾着バッグ",
-   "price": 4800,
-   "price_draft": true,
    "tag": {
     "no": "2-7-1",
     "color": "赤・青緑・オレンジ",

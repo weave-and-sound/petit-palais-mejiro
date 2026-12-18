@@ -183,6 +183,8 @@ button{font:inherit;color:inherit}
 .yl{font:500 12px/1 var(--mc);letter-spacing:.18em;color:var(--mute)}
 .info .price{font:500 clamp(24px,2.4vw,28px)/1.2 var(--mc);letter-spacing:.06em;margin:0;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
 .info .tax{font-size:13px;color:var(--mute);margin:4px 0 0}
+.info .price.req{font-size:17px;line-height:1.6;letter-spacing:.08em}
+.info .price.req small{display:block;margin-top:2px;font:400 11px/1.5 var(--tw);letter-spacing:.12em;color:var(--mute)}
 .buy{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;background:var(--ink);color:var(--bg);font-weight:500;font-size:14px;letter-spacing:.14em;text-decoration:none;border:1px solid var(--ink);cursor:pointer;margin:22px 0 8px}
 .buy.alt{flex-direction:column;gap:2px;line-height:1.3;margin-top:10px;background:transparent;color:var(--ink);font-size:14px}
 .buy.alt small{font-size:12px;font-weight:400;color:var(--mute)}
@@ -366,7 +368,7 @@ button{font:inherit;color:inherit}
   <h2>ご購入について</h2>
   <ol class="steps">
    <li><b>作品をえらぶ</b><span>作品ページで写真と記録、寸法をご確認ください。</span></li>
-   <li><b>お支払い</b><span>「購入手続きへ」から決済サービスStripeの画面へ。カード情報は当店には届きません。</span></li>
+   <li id="g-pay"><b>お支払い</b><span>「購入手続きへ」から決済サービスStripeの画面へ。カード情報は当店には届きません。</span></li>
    <li><b>お届け</b><span id="g-ship">お支払い確認後に発送します。</span></li>
   </ol>
   <div class="qa">
@@ -429,6 +431,10 @@ button{font:inherit;color:inherit}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen = n => '¥' + Number(n).toLocaleString('ja-JP');
+// 価格・送料を出すか（products.json の shop.show_prices が true のときだけ）。伏せるときは価格・送料・その他の料金を全部伏せ、
+// 「ご請求があれば電子メールで遅滞なくお知らせします」と書く（特商法11条ただし書。価格だけ伏せて送料を出すのは不可）
+const priced = () => !!(D && D.shop.show_prices);
+const ONREQ = 'ご請求があれば、電子メールで遅滞なくお知らせします。';
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pp-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pp-' + k, JSON.stringify(v)); } catch (e) {} }
@@ -530,7 +536,7 @@ function strip() {
 
 const cardHTML = i => `<a class="card${i.status === 'sold' ? ' is-sold' : ''}" href="#item-${esc(i.id)}" style="--c0:${vivid(i)}">
     <div class="ph"><img src="img/${esc(i.images[0])}-s.jpg" alt="${esc(i.title)}" loading="lazy">${i.status === 'sold' ? '<span class="sold">売り切れ</span>' : ''}</div>
-    <div class="ct"><span class="no">No.${esc(i.tag.no.split(' ')[0])}${tones(i)}</span><b>${esc(i.title)}</b><span class="pr">${yen(i.price)}</span></div></a>`;
+    <div class="ct"><span class="no">No.${esc(i.tag.no.split(' ')[0])}${tones(i)}</span><b>${esc(i.title)}</b>${priced() ? `<span class="pr">${yen(i.price)}</span>` : ''}</div></a>`;
 
 /* 絞り込み：種類・編み方・色。色の見本は、その系統に入る実際の糸の色のうち、明るさが真ん中のもの */
 function facets() {
@@ -571,6 +577,7 @@ const link = u => /^https:\/\//.test(u || '');
 function buyHTML(i) {
   if (i.status === 'sold') return '<button class="buy" type="button" disabled>売り切れました</button>';
   if (i.status === 'hold') return '<button class="buy" type="button" disabled>お取り置き中</button>';
+  if (!priced()) return `<a class="buy" href="#contact-${esc(i.id)}">この作品について問い合わせる</a>`;
   if (!link(i.stripe) && !link(i.stripe_intl)) return '<button class="buy" type="button" disabled>決済リンク準備中</button>';
   return (link(i.stripe) ? `<a class="buy" href="${esc(i.stripe)}" target="_blank" rel="noopener">購入手続きへ（日本国内へ発送）</a>` : '')
     + (link(i.stripe_intl) ? `<a class="buy alt" href="${esc(i.stripe_intl)}" target="_blank" rel="noopener" lang="en">Buy — ship outside Japan<small>海外へ発送</small></a>` : '');
@@ -598,11 +605,12 @@ function detail(id) {
         <h1>${esc(i.title)}</h1>
         <p class="desc">${esc(i.desc)}</p>
         <div class="yarns" aria-hidden="true"><span class="yl">糸の色</span>${tones(i, true)}</div>
-        <p class="price">${yen(i.price)}</p>
-        <p class="tax">税込・送料${yen(s.shipping_fee)}（${esc(s.shipping_note)}）${i.price_draft ? '・価格は仮' : ''}<br>海外へは送料${yen(s.shipping_intl_fee)}（EMS）<span lang="en">／Overseas shipping ${yen(s.shipping_intl_fee)} by ${esc(s.shipping_intl_note_en)}</span></p>
+        ${!priced() ? (i.status === 'sold' ? '' : `<p class="price req">価格・送料はお問い合わせください<small lang="en">Price and shipping on request</small></p>
+        <p class="tax">${ONREQ}</p>`) : `<p class="price">${yen(i.price)}</p>
+        <p class="tax">税込・送料${yen(s.shipping_fee)}（${esc(s.shipping_note)}）${i.price_draft ? '・価格は仮' : ''}<br>海外へは送料${yen(s.shipping_intl_fee)}（EMS）<span lang="en">／Overseas shipping ${yen(s.shipping_intl_fee)} by ${esc(s.shipping_intl_note_en)}</span></p>`}
         ${buyHTML(i)}
         <p class="small">${esc(s.ship_days)}。決済はStripeの画面で行います。<span lang="en">Payment is handled by Stripe. Import duties, if any, are paid by the buyer.</span></p>
-        <a class="ask" href="#contact-${esc(i.id)}">この作品について問い合わせる</a>
+        ${priced() ? `<a class="ask" href="#contact-${esc(i.id)}">この作品について問い合わせる</a>` : ''}
         ${fit}
       </div>
     </div></div>
@@ -699,8 +707,8 @@ function law() {
     ['所在地', L.address ? esc(L.address) : ask],
     ['電話番号', L.phone ? esc(L.phone) : ask],
     ['メールアドレス', L.email ? esc(L.email) : blank],
-    ['販売価格', '各作品ページに表示（税込）'],
-    ['商品代金以外の必要料金', `送料 ${yen(D.shop.shipping_fee)}（${esc(D.shop.shipping_note)}）。海外へは ${yen(D.shop.shipping_intl_fee)}（${esc(D.shop.shipping_intl_note)}）。海外の関税・輸入時の税はお客さまのご負担です`],
+    ['販売価格', priced() ? '各作品ページに表示（税込）' : '作品ごとに、' + ONREQ + '（税込）'],
+    ['商品代金以外の必要料金', priced() ? `送料 ${yen(D.shop.shipping_fee)}（${esc(D.shop.shipping_note)}）。海外へは ${yen(D.shop.shipping_intl_fee)}（${esc(D.shop.shipping_intl_note)}）。海外の関税・輸入時の税はお客さまのご負担です` : '送料など商品代金以外の必要料金も、' + ONREQ + '海外の関税・輸入時の税はお客さまのご負担です'],
     ['お支払い方法', 'クレジットカードほか（決済サービスStripe）'],
     ['お支払い時期', 'ご注文時に決済されます'],
     ['引き渡し時期', esc(D.shop.ship_days)],
@@ -712,8 +720,14 @@ function law() {
 function fill() {
   const s = D.shop;
   $('#g-ship').textContent = s.ship_days + '。追跡番号をお知らせします。';
+  if (!priced()) {
+    $('#g-pay').innerHTML = '<b>お問い合わせ</b><span>作品ページの「この作品について問い合わせる」から。価格・送料とお支払いの方法を、電子メールでお知らせします。お支払いは決済サービスStripeの画面で行い、カード情報は当店には届きません。</span>';
+    $('#g-fee').textContent = '作品の価格とあわせて、' + ONREQ + '関税や輸入時の税は、お受け取りの方のご負担です。';
+    $('#g-intl').textContent = 'We ship worldwide by ' + s.shipping_intl_note_en + '. Price and shipping are available on request: press “この作品について問い合わせる” (ask about this piece) on the item page and we will reply by email, in English if you like. Prices are in Japanese yen; import duties and taxes, if any, are paid by the buyer.';
+  } else {
   $('#g-fee').textContent = `${yen(s.shipping_fee)}（${s.shipping_note}）。海外へは ${yen(s.shipping_intl_fee)}（${s.shipping_intl_note}）。関税や輸入時の税は、お受け取りの方のご負担です。`;
   $('#g-intl').textContent = `We ship worldwide by ${s.shipping_intl_note_en} for a flat ${yen(s.shipping_intl_fee)}. Choose “Buy — ship outside Japan” on the item page. Prices are in Japanese yen; import duties and taxes, if any, are paid by the buyer.`;
+  }
   if (s.contact_email) $('#g-contact').insertAdjacentText('beforeend', `メール（${s.contact_email}）でも受け付けています。`);
   if (/^https:\/\//.test(s.instagram || '')) { const a = $('#f-ig'); a.href = s.instagram; a.hidden = false; }
   { // 曲へのリンク（products.json の shop.music に https の URL が入ったものだけ出す。曲はサイトでは鳴らさない）
@@ -726,7 +740,8 @@ function fill() {
       $('#s-music').hidden = false;
     }
   }
-  $('#draftnote').hidden = !D.items.some(i => i.price_draft);
+  $('#draftnote').textContent = priced() ? '試作版：写真は2020年の在庫撮影から切り出したもの、価格の多くは仮の値です。' : '試作版：写真は2020年の在庫撮影から切り出したものです。';
+  $('#draftnote').hidden = priced() && !D.items.some(i => i.price_draft);
   $('#avail').checked = avail;
 }
 
