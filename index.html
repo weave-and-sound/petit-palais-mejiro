@@ -242,6 +242,14 @@ button{font:inherit;color:inherit}
 .law th,.law td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
 .law th{width:13em;font-weight:700}
 .blank{color:var(--beni);font-weight:700}
+.snd{margin:36px 0 0}
+.snd p{font-size:14px}
+.tracks{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.3)}
+.tracks a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-height:44px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.18);text-decoration:none}
+.tracks .t{font:500 16px/1.5 var(--mc);letter-spacing:.06em}
+.tracks .e,.tracks .w{font:400 12px/1.5 var(--tw);letter-spacing:.1em;color:#bfc8e6}
+.tracks .w{margin-left:auto}
+.tracks a:hover .t{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 
 /* footer */
 .foot{background:var(--l2);color:#fff}
@@ -347,6 +355,10 @@ button{font:inherit;color:inherit}
     <dt>素材・寸法</dt><dd>タグの表記と、平置きで測った寸法</dd>
     <dt>状態・来歴</dt><dd>保管による変化と、ここまでの経緯</dd>
    </dl>
+   <div class="snd" id="s-music" hidden>
+    <p><span class="s-art" lang="en"></span> が、ウールと糸をテーマに、この店のための曲をつくっています。<span id="s-season"></span><br><span lang="en"><span class="s-art"></span> makes music for the shop, on wool and thread.</span></p>
+    <ul class="tracks" id="s-tracks"></ul>
+   </div>
   </div>
  </div></section>
 
@@ -409,7 +421,7 @@ button{font:inherit;color:inherit}
 
 <footer class="foot band"><div class="wrap">
  <div><b>Petit Palais Mejiro</b><small>プチ・パレ目白 — 1980年代、東京・目白の手編み</small></div>
- <nav><a href="#shop">作品</a><a href="#guide">ご購入について</a><a href="#contact">お問い合わせ</a><a href="#law">特定商取引法に基づく表記</a><a href="#" id="f-ig" hidden>Instagram</a></nav>
+ <nav><a href="#shop">作品</a><a href="#guide">ご購入について</a><a href="#contact">お問い合わせ</a><a href="#law">特定商取引法に基づく表記</a><a href="#" id="f-ig" hidden>Instagram</a><a href="#" id="f-music" target="_blank" rel="noopener" hidden>音楽 — Weave and Sound</a></nav>
 </div></footer>
 
 <script>
@@ -704,6 +716,16 @@ function fill() {
   $('#g-intl').textContent = `We ship worldwide by ${s.shipping_intl_note_en} for a flat ${yen(s.shipping_intl_fee)}. Choose “Buy — ship outside Japan” on the item page. Prices are in Japanese yen; import duties and taxes, if any, are paid by the buyer.`;
   if (s.contact_email) $('#g-contact').insertAdjacentText('beforeend', `メール（${s.contact_email}）でも受け付けています。`);
   if (/^https:\/\//.test(s.instagram || '')) { const a = $('#f-ig'); a.href = s.instagram; a.hidden = false; }
+  { // 曲へのリンク（products.json の shop.music に https の URL が入ったものだけ出す。曲はサイトでは鳴らさない）
+    const m = s.music || {}, ok = u => /^https:\/\//.test(u || ''), tr = (m.tracks || []).filter(t => ok(t.url));
+    if (ok(m.url)) { const a = $('#f-music'); a.href = m.url; a.hidden = false; }
+    if (tr.length && m.artist) {
+      $('#s-tracks').innerHTML = tr.map(t => `<li><a href="${esc(t.url)}" target="_blank" rel="noopener"><span class="t">${esc(t.title)}</span><span class="e" lang="en">${esc(t.en)}</span><span class="w" aria-hidden="true">↗</span></a></li>`).join('');
+      document.querySelectorAll('.s-art').forEach(e => { e.textContent = m.artist; });
+      $('#s-season').textContent = tr.filter(t => t.season).map(t => `${t.season}「${t.title}」`).join('、') + (tr.some(t => t.season) ? '。' : '');
+      $('#s-music').hidden = false;
+    }
+  }
   $('#draftnote').hidden = !D.items.some(i => i.price_draft);
   $('#avail').checked = avail;
 }

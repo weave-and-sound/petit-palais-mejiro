@@ -10,6 +10,14 @@
   "ship_days": "お支払い確認後、3〜5日以内に発送",
   "contact_email": "",
   "instagram": "",
+  "music": {
+   "artist": "Weave and Sound",
+   "url": "",
+   "tracks": [
+    {"title": "霜とウール", "en": "Frost and Wool", "season": "冬のニットには", "url": ""},
+    {"title": "春を編む", "en": "Weaving Spring", "season": "春の作品には", "url": ""}
+   ]
+  },
   "inquiry": {
    "form": "https://docs.google.com/forms/d/e/1FAIpQLScnz9GMe4gPEQEW0_waGqec7-7V_lE2I2QYI8iqZ9yfwp6TqA/formResponse",
    "name": "entry.1646799045",
